@@ -23,9 +23,13 @@ int test_00_free_list_search_ff() {
     b1.prev = &b0; b2.prev = &b1;
     FreeList.next = &b0; FreeList.prev = &b2;
 
+    printf("searching for size: 1000\n");
     assert(free_list_search_ff(1000) == NULL);
+    printf("searching for size: 100\n");
     assert(free_list_search_ff(100)  == &b0);
+    printf("searching for size: 200\n");
     assert(free_list_search_ff(200)  == &b1);
+    printf("searching for size: 300\n");
     assert(free_list_search_ff(300)  == &b1);
     return EXIT_SUCCESS;
 }

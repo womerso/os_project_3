@@ -53,8 +53,19 @@ bool    block_release(Block *block) {
 
     // TODO: Check if block is at the end of the heap or if allocation size
     // meets trim threshold
-
+    if (!block) {
+        return false;
+    }
+    if (block->capacity + sizeof(Block) < TRIM_THRESHOLD) {
+        return false;
+    }
+    if((intptr_t)block + sizeof(Block) + (intptr_t)block->capacity != (intptr_t)sbrk(0)) {
+        return false;
+    }
     // TODO: Shrink heap
+    allocated =sizeof(Block) + block->capacity;
+
+    sbrk(-allocated);
 
     // Update counters
     Counters[BLOCKS]--;
@@ -72,6 +83,16 @@ bool    block_release(Block *block) {
  **/
 Block * block_detach(Block *block) {
     // TODO: Detach block from neighbors by updating previous and next block
+    if (block->prev != block && block->next != block){
+        Block * prev_block = block->prev;
+        Block * next_block =block->next;
+        prev_block->next = next_block;
+        next_block->prev = prev_block;
+
+        block->next = block;
+        block->prev = block;
+    }
+    
     return block;
 }
 
@@ -91,8 +112,20 @@ Block * block_detach(Block *block) {
  **/
 bool    block_merge(Block *dst, Block *src) {
     // TODO: Compare end of dst to start of src
+    size_t dst_end = (intptr_t)dst + dst->capacity + sizeof(Block);
+    size_t src_start = (intptr_t)src;
 
     // TODO: Merge by modifying appropriate dst and src attributes
+    if (dst_end == src_start) {
+        
+        dst->capacity += sizeof(Block) + src->capacity;
+        // dst->size += src->size;
+        src->next->prev = dst;
+        dst->next = src->next;
+    }
+    else {
+        return false;
+    }
 
     // Update Counters
     Counters[MERGES]++;
@@ -117,10 +150,29 @@ bool    block_merge(Block *dst, Block *src) {
  **/
 Block * block_split(Block *block, size_t size) {
     // TODO: Check if block is valid and has enough capacity
+    if(!block){
+        return block;
+    }
+    if(block->capacity <= ALIGN(size) + sizeof(Block)) {
+        block->size = size;
+        return block;
+    }
 
     // TODO: Split block by imposing new block and updating appropriate
     // attributes of original and new block
+    // Block * new_block 
 
+    Block * new_block = (Block *)((intptr_t)block  + ALIGN(size) + sizeof(Block));
+
+    new_block->size = 0;
+    new_block->capacity = block->capacity - ALIGN(size) - sizeof(Block);
+    block->capacity = ALIGN(size);
+    block->size= size;
+
+    new_block->next = block->next;
+    new_block->prev = block;
+    block->next->prev = new_block;
+    block->next = new_block;
     // Update Counters
     Counters[SPLITS]++;
     Counters[BLOCKS]++;

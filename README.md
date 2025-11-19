@@ -4,12 +4,11 @@ This is [Project 03] of [CSE.30341.FA25].
 
 ## Students
 
-1. Domer McDomerson (dmcdomer@nd.edu)
-2. Belle Fleur (bfleur@nd.edu)
+Wesley Omerso (womerso@nd.edu)
 
 ## Video
 
-[Reflection Video](...)
+[Reflection Video](https://drive.google.com/file/d/1w_ujLeMpfP3SJpSOSUkP36w-eEJDiRZG/view?usp=sharing)
 
 ## Brainstorming
 
@@ -92,11 +91,12 @@ brainstorming questions are not required.
 ## Errata
 
 > Describe any known errors, bugs, or deviations from the requirements.
+No known errors.
 
 ## Acknowledgments
 
 > List anyone you collaborated with or received help from (including TAs, other
-students, and AI tools)
+Worked with gemini for segfault debugging
 
 [Project 03]:       https://pnutz.h4x0r.space/courses/cse.30341.fa25/project03.html
 [CSE.30341.FA25]:   https://pnutz.h4x0r.space/courses/cse.30341.fa25/
