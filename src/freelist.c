@@ -22,6 +22,16 @@ Block FreeList = {0, 0, &FreeList, &FreeList};
  **/
 Block * free_list_search_ff(size_t size) {
     // TODO: Implement first fit algorithm
+    Block * curr_node = FreeList.next;
+    while (curr_node != &FreeList) {
+        // printf("curr_node->size = %d, search size = %d\n", curr_node->size,size);
+        if (curr_node->capacity >= size) {
+            // printf("Returning node with size: %d\n", curr_node->size);
+            return curr_node;
+        }
+        curr_node = curr_node->next;
+    }
+
     return NULL;
 }
 
@@ -33,7 +43,17 @@ Block * free_list_search_ff(size_t size) {
  **/
 Block * free_list_search_bf(size_t size) {
     // TODO: Implement best fit algorithm
-    return NULL;
+    int smallest_size = 99999;
+    Block * smallest_node = NULL;
+    Block * curr_node = FreeList.next;
+    while (curr_node != &FreeList) {
+        if(curr_node->capacity >= size && smallest_size > curr_node->capacity) {
+            smallest_node = curr_node;
+            smallest_size = curr_node->capacity;
+        }
+        curr_node = curr_node->next;
+    }
+    return smallest_node;
 }
 
 /**
@@ -44,7 +64,18 @@ Block * free_list_search_bf(size_t size) {
  **/
 Block * free_list_search_wf(size_t size) {
     // TODO: Implement worst fit algorithm
-    return NULL;
+    int largest_size = 0;
+    Block * largest_node = NULL;
+    Block * curr_node = FreeList.next;
+    while (curr_node != &FreeList) {
+
+        if(curr_node->capacity >= size &&  curr_node->capacity > largest_size) {
+            largest_node = curr_node;
+            largest_size = curr_node->capacity;
+        }
+        curr_node = curr_node->next;
+    }
+    return largest_node;
 }
 
 /**
@@ -89,13 +120,34 @@ Block * free_list_search(size_t size) {
  **/
 void    free_list_insert(Block *block) {
     // TODO: Check that we have a valid block
+    if (!block) {
+        return;
+    }
 
     // TODO: Insert the block into the free list such that it is in sorted
     // order by block address
+    Block * curr_node = &FreeList;
+    while(curr_node->next != &FreeList) {
+        if ((intptr_t)curr_node->next > (intptr_t) block) {
+            break;
+        }
+        curr_node = curr_node->next;
+    }
 
     // TODO: Update next and prev pointer of block and its neighbors
-
+    curr_node->next->prev = block;
+    block->next = curr_node->next;
+    block->prev = curr_node;
+    curr_node->next = block;
     // TODO: Attempt to merge block with adjacent blocks
+    bool a = block_merge(block->prev ,block);
+
+    if(a){
+        block = block->prev;
+    }
+
+
+    block_merge(block, block->next);
 }
 
 /**
@@ -104,7 +156,13 @@ void    free_list_insert(Block *block) {
  **/
 size_t  free_list_length() {
     // TODO: Implement free list length
-    return 0;
+    int count = 0;
+    Block * curr_node = FreeList.next;
+    while (curr_node != &FreeList) {
+        count +=1;
+        curr_node = curr_node->next;
+    }
+    return count;
 }
 
 /* vim: set expandtab sts=4 sw=4 ts=8 ft=c: */

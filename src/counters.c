@@ -43,8 +43,19 @@ void init_counters() {
  **/
 double  internal_fragmentation() {
     // TODO: Implement internal fragmentation computation
-    return 0;
+    Block *c_n = FreeList.next;
+    size_t size = 0;
+    while(c_n != &FreeList) {
+        size+= (c_n->capacity - c_n->size);
+        c_n = c_n->next;
+    }
+    if (Counters[HEAP_SIZE] == 0) {
+        return 0;
+    }
+    double fragmentation = ((double)size / Counters[HEAP_SIZE]) * 100.0;
+    return fragmentation;
 }
+
 
 /**
  * Compute external fragmentation in heap using the formula:
@@ -57,7 +68,20 @@ double  internal_fragmentation() {
  **/
 double  external_fragmentation() {
     // TODO: Implement external fragmentation computation
-    return 0;
+    int largest_size = 0;
+    int free_memory = 0;
+    Block * curr_node = FreeList.next;
+    while(curr_node != &FreeList) {
+        if(curr_node->capacity > largest_size) {
+            largest_size = curr_node->capacity;
+        }
+        free_memory+= curr_node->capacity;
+        curr_node = curr_node->next;
+    }
+    if (Counters[HEAP_SIZE] == 0) {
+        return 0;
+    }
+    return (1.0-((double)largest_size/free_memory)) * 100.0;
 }
 
 /**
